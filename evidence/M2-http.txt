@@ -1,0 +1,15 @@
+faro.ywha.test/ : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/sobre.html : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/atuacao.html : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/assets/site.css : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/assets/site.js : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/assets/coast.svg : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+faro.ywha.test/assets/plex-sans.woff2 : HTTP/2 200  x-ywha-version: 5311a57622c3741d3ef500f1ea7d160d 
+pasta.ywha.test/ : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/sobre.html : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/atuacao.html : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/assets/site.css : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/assets/site.js : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/assets/coast.svg : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+pasta.ywha.test/assets/plex-sans.woff2 : HTTP/2 200  x-ywha-version: 43a34ab678f1716fd414d173f5765b09 
+Hashes da pasta: idênticos antes e depois da publicação.

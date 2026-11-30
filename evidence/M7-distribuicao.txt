@@ -1,0 +1,13 @@
+ZIP íntegro, raiz única da distribuição e permissões executáveis confirmadas.
+Primeiro acesso concluído por HTTPS com CA local.
+/: HTTP 200 — versão 0953490af617b0e8eff3e8a6378cdaad
+/sobre.html: HTTP 200 — versão 0953490af617b0e8eff3e8a6378cdaad
+/atuacao.html: HTTP 200 — versão 0953490af617b0e8eff3e8a6378cdaad
+/assets/site.css: HTTP 200 — versão 0953490af617b0e8eff3e8a6378cdaad
+/assets/coast.svg: HTTP 200 — versão 0953490af617b0e8eff3e8a6378cdaad
+Publicação a partir do ZIP extraído: aceite completo do fluxo HTML local.
+
+Regressão da fonte empacotada: go test, go vet, staticcheck e govulncheck passaram.
+Imagem web compilada (sem execução): linux/arm64
+Imagem worker compilada (sem execução): linux/arm64
+Imagem proxy compilada (sem execução): linux/arm64

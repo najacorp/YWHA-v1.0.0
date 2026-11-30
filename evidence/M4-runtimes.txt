@@ -1,0 +1,15 @@
+HTTP 200 f02fe5a38d181bf82ae766f3e71e6bb1 — php-simples.m4verified.ywha.test
+Faro · PHP 8.4
+HTTP 200 062950efd380104f3cf6714dbc886cf8 — php-composer.m4verified.ywha.test
+Faro · Composer OK
+HTTP 200 3314d49cde01b9d95addb85b89d45895 — rust-web.m4verified.ywha.test
+Faro · Rust HTTP
+HTTP 200 8da788cbfaab02d5e691b75b90a9c093 — compose-web.m4final.ywha.test
+Faro · Compose · visits=0
+HTTP 200 3190b57316103b5c24bb8d531f6f8f09 — compose-web.m4final.ywha.test
+Faro · Compose · visits=1
+Volume nomeado preservou a visita entre versões.
+HTTP 200 e659e93eda039d4914dbc1defa2b3acb — next-app.m4final.ywha.test
+Faro · Next.js SSR
+Faro · Next.js SSR
+A rota renderizou timestamps diferentes no servidor.

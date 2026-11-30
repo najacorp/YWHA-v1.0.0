@@ -1,0 +1,21 @@
+Domínio .test em DNS pendente, com a mesma versão HTTP 200.
+Visão geral: amostras de CPU/RAM/disco do host.
+Pausing publications and workloads for a consistent backup.
+Atualização: backup prévio, saúde do Compose e mesmo site HTTP 200.
+Snapshot verified; pausing the existing installation.
+Restauração limpa: CA local, login, idioma, identificador ativo, corpo e arquivo persistente preservados.
+
+Docker stats para a instância dedicada:
+ywha-e5-web-1 0.00% 0B / 0B
+ywha-e5-worker-1 0.06% 0B / 0B
+ywha-e5-proxy-1 0.04% 0B / 0B
+
+Camadas de imagem (SHARED SIZE / UNIQUE SIZE pelo daemon):
+ywha-e5-web      latest    ecafb2ae7eb6   About a minute ago   26.9MB    225.3kB       26.72MB       1
+ywha-e5-worker   latest    7849db76bedf   About a minute ago   262MB     171MB         91.32MB       1
+ywha-e5-proxy    latest    1a9444fd9843   6 minutes ago        90.8MB    66.01MB       24.8MB        1
+
+Perfil de RSS após mais de cinco minutos da restauração (não é uso do cgroup):
+web: 22276 KiB RSS
+worker: 23820 KiB RSS
+proxy: 55348 KiB RSS

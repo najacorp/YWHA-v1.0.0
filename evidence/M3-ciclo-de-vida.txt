@@ -1,0 +1,45 @@
+V1 HTTP 200: 5311a57622c3741d3ef500f1ea7d160d
+ Container ywha-worker-1 Stopping 
+ Container ywha-worker-1 Stopped 
+ Container ywha-web-1 Waiting 
+ Container ywha-web-1 Healthy 
+ Container ywha-worker-1 Starting 
+ Container ywha-worker-1 Started 
+620ee56405f0c4d54e85709f39f06641 {"state":"Falhou","active":"5311a57622c3741d3ef500f1ea7d160d","diagnostic":"diag.publish.artifact","events":["Na fila","Preparando arquivos","Falhou"],"retry":true,"done":true}
+V1 HTTP 200 e conteúdo idêntico após falha de V2.
+11b55526a3e2bb213ac75ed69a443fe8 {"state":"Rota verificada no proxy","active":"11b55526a3e2bb213ac75ed69a443fe8","diagnostic":"","events":["Na fila","Preparando arquivos","Testando a versão","Atualizando rota","Rota verificada no proxy"],"retry":false,"done":true}
+V2 HTTP 200 e corpo atualizado: 11b55526a3e2bb213ac75ed69a443fe8
+54dd162aef9c3c28205d296e87e2df3d {"state":"Rota verificada no proxy","active":"54dd162aef9c3c28205d296e87e2df3d","diagnostic":"","events":["Na fila","Preparando arquivos","Testando a versão","Atualizando rota","Rota verificada no proxy"],"retry":false,"done":true}
+Rollback HTTP 200 e corpo original recuperado.
+ Container ywha-worker-1 Stopping 
+ Container ywha-worker-1 Stopped 
+f876de748f3751cf7a8d90b401bb0acb {"state":"Cancelada","active":"54dd162aef9c3c28205d296e87e2df3d","diagnostic":"","events":["Na fila","Cancelada"],"retry":true,"done":true}
+ Container ywha-web-1 Waiting 
+ Container ywha-web-1 Healthy 
+ Container ywha-worker-1 Starting 
+ Container ywha-worker-1 Started 
+Cancelar na fila preservou a rota ativa.
+ Container ywha-worker-1 Stopping 
+ Container ywha-worker-1 Stopped 
+ Container ywha-web-1 Waiting 
+ Container ywha-web-1 Healthy 
+ Container ywha-worker-1 Starting 
+ Container ywha-worker-1 Started 
+f16bccc4a8ab194541fcfcb74eaefb0c4430261c83945a1bd2dd574de2f4bac1
+Worker interrompido em preparação; a versão ativa ainda respondeu HTTP 200.
+ Container ywha-web-1 Waiting 
+ Container ywha-web-1 Healthy 
+ Container ywha-worker-1 Starting 
+ Container ywha-worker-1 Started 
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2001 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2001 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+curl: (28) Operation timed out after 2002 milliseconds with 169 bytes received
+f87460464864b939820e7e80adb8e01e {"state":"Rota verificada no proxy","active":"f87460464864b939820e7e80adb8e01e","diagnostic":"","events":["Na fila","Preparando arquivos","Interrompida · aguardando retomada","Preparando arquivos","Testando a versão","Atualizando rota","Rota verificada no proxy"],"retry":false,"done":true}
+Após expirar o lease, a publicação retomou e uma versão passou a responder HTTP 200.

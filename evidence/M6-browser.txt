@@ -1,0 +1,7 @@
+Chromium compartilhado do Preview, 30/11/2026.
+PT-BR, 1440 x 900: primeiro foco por Tab = Ir para o conteúdo.
+Axe WCAG 2 A/AA e 2.1 A/AA, visão geral PT-BR: violations=[].
+EN, 393 x 850: troca de idioma preservou projeto Faro · Mobile, domínio mobile.ywha.test e etapa de revisão.
+EN: clientWidth=378, scrollWidth=378; a árvore de arquivos aceita foco e tem nome File tree summary.
+Axe encontrou scrollable-region-focusable. Após a correção, revisão EN: violations=[].
+Publicação móvel EN: HTTP 200, estado Route verified at the proxy.
