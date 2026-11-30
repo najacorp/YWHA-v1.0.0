@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+scope="${1:-manual}"
+printf 'Phase %s · %s\n' "$scope" "$(date -u +%FT%TZ)"
+uname -srm
+getconf _NPROCESSORS_ONLN
+awk '/^(MemTotal|MemAvailable|SwapTotal|SwapFree):/{print}' /proc/meminfo
+df -h "${YWHA_DATA_DIR:-data}"
+docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}} {{.PIDs}}'
+docker system df -v

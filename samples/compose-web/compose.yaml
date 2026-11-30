@@ -1,0 +1,24 @@
+services:
+  web:
+    image: node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+    user: '1000:1000'
+    expose: ['3000']
+    volumes:
+      - visits:/home/node
+    command:
+      - node
+      - -e
+      - |
+        const fs = require("node:fs");
+        require("node:http").createServer((req, res) => {
+          const file = "/home/node/visits";
+          const count = fs.existsSync(file) ? Number(fs.readFileSync(file)) : 0;
+          if (req.url === "/visit") fs.writeFileSync(file, String(count + 1));
+          res.setHeader("Content-Type", "text/plain; charset=utf-8");
+          res.end("Faro · Compose · visits=" + (req.url === "/visit" ? count + 1 : count));
+        }).listen(3000, "0.0.0.0");
+volumes:
+  visits: {}
+x-ywha:
+  service: web
+  port: 3000

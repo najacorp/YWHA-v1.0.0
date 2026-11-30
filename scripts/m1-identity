@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+# Requires a clean, dedicated Compose instance started with ./ywha up.
+base="https://localhost:${YWHA_PANEL_PORT:-8443}"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+cat_ca() {
+  docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt >"$tmp/ca"
+}
+cat_ca
+request() {
+  curl --silent --show-error --cacert "$tmp/ca" --output "$tmp/body" --write-out '%{http_code}' "$@"
+}
+assert_status() {
+  local expected=$1 observed
+  shift
+  observed=$(request "$@")
+  printf '%s: HTTP %s (esperado %s)\n' "${1}" "$observed" "$expected"
+  [[ "$observed" == "$expected" ]]
+}
+assert_status 200 "$base/claim"
+claim=$(./ywha claim-token)
+pw=$(openssl rand -hex 24)
+fresh=$(openssl rand -hex 24)
+assert_status 303 "$base/claim" -c "$tmp/cookie" --data-urlencode "token=$claim" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw" --data 'language=pt-BR'
+assert_status 200 "$base/" -b "$tmp/cookie"
+rg -q 'Operador local' "$tmp/body"
+assert_status 404 "$base/claim"
+assert_status 404 "$base/claim" --data-urlencode "token=$claim"
+if ./ywha claim-token >/dev/null 2>&1; then printf 'Unexpected second token\n' >&2; exit 1; fi
+assert_status 403 "$base/logout" -b "$tmp/cookie" -H 'Origin: https://unrelated.invalid' -H 'Sec-Fetch-Site: cross-site' -d ''
+assert_status 303 "$base/logout" -b "$tmp/cookie" -d ''
+export YWHA_DOCKER_SOCKET="${YWHA_DOCKER_SOCKET:-${DOCKER_HOST:-/var/run/docker.sock}}"
+export YWHA_DOCKER_SOCKET="${YWHA_DOCKER_SOCKET#unix://}"
+export YWHA_DOCKER_GID="${YWHA_DOCKER_GID:-$(stat -c %g -- "$YWHA_DOCKER_SOCKET")}"
+docker compose up -d --force-recreate --wait
+assert_status 303 "$base/login" -c "$tmp/cookie" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw"
+assert_status 200 "$base/" -b "$tmp/cookie"
+rg -q 'lang="pt-BR"' "$tmp/body"
+docker compose exec -T web /ywha admin reset-password <<< "$fresh"
+assert_status 303 "$base/" -b "$tmp/cookie"
+sleep 1
+assert_status 401 "$base/login" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw"
+sleep 1
+assert_status 303 "$base/login" -c "$tmp/cookie" --data-urlencode 'username=Operador local' --data-urlencode "password=$fresh"

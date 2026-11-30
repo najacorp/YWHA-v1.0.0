@@ -1,0 +1,307 @@
+[active_projects]
+other = "Active projects"
+[active_version]
+other = "Active version"
+[administration]
+other = "ADMINISTRATION"
+[administrator_access]
+other = "ADMINISTRATOR ACCESS"
+[analyze_archive]
+other = "Analyze archive"
+[analyze_folder]
+other = "Analyze folder"
+[archive]
+other = "ARCHIVE"
+[available]
+other = "AVAILABLE"
+[awaiting_verification]
+other = "Awaiting verification"
+[bring_your_website_files_and_connect_a_domain]
+other = "Bring your website files and connect a domain."
+[build_variables_one_per_line_name_value]
+other = "Build variables, one per line (NAME=value)"
+[cancel_deployment]
+other = "Cancel deployment"
+[canceled]
+other = "Canceled"
+[candidate_version]
+other = "Candidate version"
+[cargo_binary_if_multiple_exist]
+other = "Cargo binary (if multiple exist)"
+[certificate_expiration]
+other = "Certificate expiration"
+[check_again]
+other = "Check again"
+[check_dns_the_served_version_and_certificate_validity_separa]
+other = "Check DNS, the served version, and certificate validity separately."
+[check_the_details_and_try_again]
+other = "Check the details and try again."
+[checking_version]
+other = "Checking version"
+[choose_a_different_source]
+other = "Choose a different source"
+[claim_token]
+other = "Claim token"
+[confirm_deployment]
+other = "Confirm deployment"
+[control_panel]
+other = "Control panel"
+[control_panel_hostname_optional]
+other = "Control panel hostname (optional)"
+[create_administrator_account]
+other = "Create administrator account"
+[create_your_account]
+other = "Create your account"
+[deployment]
+other = "DEPLOYMENT"
+[directory]
+other = "DIRECTORY"
+[disk]
+other = "DISK"
+[dns_has_not_resolved_this_name_yet_check_the_records_at_your]
+other = "DNS has not resolved this name yet. Check the records at your provider and try again."
+[domain]
+other = "Domain"
+[domains]
+other = "Domains"
+[domains_appear_after_you_register_a_project]
+other = "Domains appear after you register a project."
+[e_g_my_website]
+other = "E.g. My website"
+[enable_spa_fallback]
+other = "Enable SPA fallback"
+[enter_the_administrator_credentials_for_your_installation]
+other = "Enter the administrator credentials for your installation."
+[expected]
+other = "expected"
+[extracted_bytes]
+other = "Extracted bytes"
+[failed]
+other = "Failed"
+[file_count]
+one = "{{.Count}} file"
+other = "{{.Count}} files"
+[file_tree_summary]
+other = "File tree summary"
+[files]
+other = "Files"
+[first_access]
+other = "First access"
+[folder]
+other = "Folder"
+[free_on_the_projects_volume]
+other = "free on the projects volume"
+[health_check_path]
+other = "Health check path"
+[host_processors]
+other = "Host processors"
+[host_sample]
+other = "Host sample"
+[host_usage_and_total]
+other = "Host usage and total"
+[hosting_on_your_server]
+other = "Hosting on your server"
+[ignored]
+other = "Ignored"
+[images_declared_in_the_manifest]
+other = "Images declared in the manifest"
+[import_a_folder]
+other = "Import a folder"
+[initial_setup]
+other = "INITIAL SETUP"
+[installation_active]
+other = "INSTALLATION ACTIVE"
+[installed]
+other = "INSTALLED"
+[internal_port_optional]
+other = "Internal port (optional)"
+[interrupted_waiting_to_resume]
+other = "Interrupted · waiting to resume"
+[language]
+other = "Language"
+[last_check]
+other = "Last check"
+[local_size]
+other = "Local size"
+[maintenance]
+other = "Maintenance"
+[maximum_size_512_mib]
+other = "Maximum size: 512 MiB."
+[no_folders_found_in_import]
+other = "No folders found in /import."
+[observed]
+other = "observed"
+[one_time_token]
+other = "One-time token"
+[open_website]
+other = "Open website"
+[overview]
+other = "Overview"
+[panel_and_dns]
+other = "Panel and DNS"
+[panel_language]
+other = "Panel language"
+[password]
+other = "Password"
+[preferences_public_addresses_and_account_recovery]
+other = "Preferences, public addresses, and account recovery."
+[preparing_files]
+other = "Preparing files"
+[previous_version]
+other = "Previous version"
+[profile_and_directory]
+other = "Profile and directory"
+[profile_and_route]
+other = "PROFILE AND ROUTE"
+[profile_not_detected_include_index_html_php_files_a_next_js]
+other = "Profile not detected. Include index.html, PHP files, a Next.js or Cargo manifest, or compose.yaml. A standalone Dockerfile requires compose.yaml."
+[profile_options]
+other = "Profile options"
+[progress]
+other = "PROGRESS"
+[project_history]
+other = "Project history"
+[project_name]
+other = "Project name"
+[projects]
+other = "PROJECTS"
+[proxy_health_active_version]
+other = "Proxy health / active version"
+[public_tls]
+other = "Public TLS"
+[public_vps_ipv4]
+other = "Public VPS IPv4"
+[public_vps_ipv6]
+other = "Public VPS IPv6"
+[publicly_served_version]
+other = "Publicly served version"
+[publish]
+other = "PUBLISH"
+[publish_project]
+other = "Publish project"
+[publish_websites_and_keep_track_of_your_infrastructure_in_on]
+other = "Publish websites and keep track of your infrastructure in one place."
+[publish_your_first_project]
+other = "Publish your first project"
+[publishing_compose_runs_administrator_code_use_manifests_and]
+other = "Publishing Compose runs administrator code. Use manifests and images you trust."
+[queued]
+other = "Queued"
+[refresh_progress]
+other = "Refresh progress"
+[reset_your_password_and_manage_backups_from_the_vps_terminal]
+other = "Reset your password and manage backups from the VPS terminal."
+[restore_this_version]
+other = "Restore this version"
+[retry_deployment]
+other = "Retry deployment"
+[review]
+other = "Review"
+[review_the_deployment]
+other = "Review the deployment"
+[rollback_restores_project_code_and_files_changes_already_mad]
+other = "Rollback restores project code and files. Changes already made to persistent data or external databases remain in place."
+[route_verified_at_the_proxy]
+other = "Route verified at the proxy"
+[routing]
+other = "ROUTING"
+[run_composer_scripts]
+other = "Run Composer scripts"
+[runtime_catalog]
+other = "RUNTIME CATALOG"
+[runtime_variables_one_per_line_name_value]
+other = "Runtime variables, one per line (NAME=value)"
+[runtime_version_optional]
+other = "Runtime version (optional)"
+[save_settings]
+other = "Save settings"
+[see_available_images_and_those_already_on_the_vps]
+other = "See available images and those already on the VPS."
+[select_a_previous_version]
+other = "Select a previous version."
+[session_active]
+other = "Session active"
+[settings]
+other = "Settings"
+[sign_in]
+other = "Sign in"
+[sign_in_to_your_panel]
+other = "Sign in to your panel"
+[sign_out]
+other = "Sign out"
+[source]
+other = "Source"
+[steps]
+other = "Steps"
+[switching_route]
+other = "Switching route"
+[technologies]
+other = "Technologies"
+[technology]
+other = "Technology"
+[the_deployment_has_already_ended]
+other = "The deployment has already ended."
+[the_domain_does_not_point_to_this_vps_yet_check_the_records]
+other = "The domain does not point to this VPS yet. Check the records at your DNS provider and select Check again."
+[the_files_did_not_pass_validation_check_the_diagnostic_and_t]
+other = "The files did not pass validation. Check the diagnostic and try again."
+[the_public_certificate_could_not_be_validated_check_port_443]
+other = "The public certificate could not be validated. Check port 443 and ACME status."
+[this_deployment_cannot_be_retried]
+other = "This deployment cannot be retried."
+[this_project_already_has_a_deployment_in_progress]
+other = "This project already has a deployment in progress."
+[unavailable]
+other = "Unavailable"
+[update_project]
+other = "Update project"
+[upload_progress]
+other = "Upload progress"
+[upload_zip]
+other = "Upload ZIP"
+[usage_by_container]
+other = "Usage by container"
+[use_at_least_12_characters]
+other = "Use at least 12 characters."
+[use_the_token_generated_on_your_server_to_create_the_adminis]
+other = "Use the token generated on your server to create the administrator account."
+[username]
+other = "Username"
+[username_b6fdf2f9]
+other = "Username"
+[validated_files]
+other = "VALIDATED FILES"
+[verified]
+other = "Verified"
+[version]
+other = "Version"
+[view_logs]
+other = "View logs"
+[vps_control_panel]
+other = "VPS CONTROL PANEL"
+[web_service_optional]
+other = "Web service (optional)"
+[welcome_to_your_panel]
+other = "Welcome to your panel"
+[workspace]
+other = "WORKSPACE"
+[writable_directories_separated_by_spaces]
+other = "Writable directories, separated by spaces"
+[your_administrator_account_is_configured]
+other = "Your administrator account is configured."
+[your_infrastructure]
+other = "YOUR INFRASTRUCTURE"
+[your_panel_is_ready]
+other = "Your panel is ready."
+[your_space]
+other = "Your space."
+[your_vps]
+other = "Your VPS."
+[ywha_copies_files_from_the_import_directory_without_changing]
+other = "YWHA copies files from the import directory without changing the source."
+[zip_archive]
+other = "ZIP archive"
+[skip_to_content]
+other = "Skip to content"
+[apply_language]
+other = "Apply language"

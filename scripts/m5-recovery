@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "M5 failed at line %s\n" "$LINENO" >&2' ERR
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+: "${YWHA_DATA_DIR:?Dedicated state directory required}"
+: "${YWHA_IMPORT_DIR:?Dedicated import directory required}"
+[[ "${YWHA_INTERNAL_TLS:-}" == 1 ]]
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+umask 077
+panel="https://localhost:${YWHA_PANEL_PORT:-8443}"
+port="${YWHA_HTTPS_PORT:-443}"
+host=recovery.ywha.test
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt </dev/null >"$work/ca"
+panel_req() { curl -fsS --cacert "$work/ca" -b "$work/cookie" -c "$work/cookie" -D "$work/headers" -o "$work/body" "$@"; }
+location() { awk 'tolower($1)=="location:"{gsub("\r","",$2); print $2}' "$work/headers"; }
+site_req() { curl -fsS --cacert "$work/ca" --noproxy '*' --resolve "$host:$port:127.0.0.1" -D "$work/site-headers" -o "$work/site-body" "https://$host:$port/"; }
+pw=$(openssl rand -hex 24)
+tok=$(./ywha claim-token)
+panel_req "$panel/claim" --data 'language=pt-BR' --data-urlencode 'username=Operador local' --data-urlencode "password=$pw" --data-urlencode "token=$tok"
+[[ $(location) == / ]]
+unset tok
+(cd samples && zip -qr "$work/site.zip" faro-meridiano)
+panel_req "$panel/intake/zip" -F "archive=@$work/site.zip"
+review=$(location)
+[[ "$review" == /publish/* ]]
+panel_req "$panel$review" --data 'choice=0' --data-urlencode 'name=Faro Meridiano' --data-urlencode "host=$host"
+job=$(location)
+[[ "$job" == /deployments/* ]]
+for ((i=0;i<30;i++)); do
+  if site_req 2>/dev/null;then break;fi
+  sleep 1
+done
+site_req
+grep -qi "x-ywha-version: ${job##*/}" "$work/site-headers"
+cp "$work/site-body" "$work/body-before"
+panel_req "$panel$job"
+project=$(sed -n 's#.*href="/publish?project=\([a-f0-9]*\)".*#\1#p' "$work/body")
+[[ "$project" =~ ^[a-f0-9]{32}$ ]]
+sudo install -d -o 10001 -g 10001 -m 0750 -- "$YWHA_DATA_DIR/state/projects/$project/data"
+printf 'local persistent fixture\n' | sudo tee "$YWHA_DATA_DIR/state/projects/$project/data/sample.txt" >/dev/null
+sudo chown 10001:10001 -- "$YWHA_DATA_DIR/state/projects/$project/data/sample.txt"
+panel_req "$panel/domains/$project/check" --data ''
+[[ $(location) == /domains ]]
+for ((i=0;i<20;i++)); do
+  panel_req "$panel/domains"
+  if rg -q 'O DNS ainda não respondeu' "$work/body";then break;fi
+  sleep 1
+done
+rg -q 'O DNS ainda não respondeu' "$work/body"
+printf 'Domínio .test em DNS pendente, com a mesma versão HTTP 200.\n'
+panel_req "$panel/"
+rg -q 'livres no volume de projetos' "$work/body"
+printf 'Visão geral: amostras de CPU/RAM/disco do host.\n'
+./ywha update "$work/pre-update.tar.gz"
+test -s "$work/pre-update.tar.gz"
+for ((i=0;i<30;i++)); do
+  if site_req 2>/dev/null;then break;fi
+  sleep 1
+done
+cmp "$work/site-body" "$work/body-before"
+printf 'Atualização: backup prévio, saúde do Compose e mesmo site HTTP 200.\n'
+old="$YWHA_DATA_DIR"
+export YWHA_DATA_DIR="$old-clean"
+[[ ! -e "$YWHA_DATA_DIR" ]]
+./ywha restore "$work/pre-update.tar.gz"
+for ((i=0;i<30;i++)); do
+  if site_req 2>/dev/null;then break;fi
+  sleep 1
+done
+site_req
+cmp "$work/site-body" "$work/body-before"
+grep -qi "x-ywha-version: ${job##*/}" "$work/site-headers"
+panel_req "$panel/login" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw"
+[[ $(location) == / ]]
+panel_req "$panel/"
+rg -q 'lang="pt-BR"' "$work/body"
+printf 'local persistent fixture\n' > "$work/persistent-expected"
+sudo cmp -- "$work/persistent-expected" "$YWHA_DATA_DIR/state/projects/$project/data/sample.txt"
+printf 'Restauração limpa: CA local, login, idioma, identificador ativo, corpo e arquivo persistente preservados.\n'

@@ -1,0 +1,17 @@
+{{define "technologies"}}
+<div class="eyebrow">04 / {{.Msg "runtime_catalog"}}</div>
+<h1>{{.Msg "technologies"}}</h1>
+<p>{{.Msg "see_available_images_and_those_already_on_the_vps"}}</p>
+<div class="catalog-grid">
+{{$v := .}}
+{{range .Catalog}}
+<section class="panel">
+ <div class="eyebrow">{{if .Bytes}}{{$v.Msg "installed"}}{{else}}{{$v.Msg "available"}}{{end}}</div>
+ <h2>{{.Name}}</h2>
+ <p><code>{{if .Ref}}{{.Tag}}{{else}}{{$v.Msg "images_declared_in_the_manifest"}}{{end}}</code></p>
+ <dl class="files"><div><dt>{{$v.Msg "local_size"}}</dt><dd>{{.Size}}</dd></div><div><dt>{{$v.Msg "active_projects"}}</dt><dd>{{.Used}}</dd></div></dl>
+ {{if .Checked}}<small>{{.Checked}}</small>{{end}}
+</section>
+{{end}}
+</div>
+{{end}}

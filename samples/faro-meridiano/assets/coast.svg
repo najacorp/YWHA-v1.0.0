@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#152e35"/><stop offset="1" stop-color="#487470"/></linearGradient>
+ <linearGradient id="water" x2="0.7" y2="1"><stop stop-color="#53857b"/><stop offset="1" stop-color="#192f31"/></linearGradient>
+ <pattern id="lines" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 0 19 H 20" stroke="#dfce9b" stroke-opacity=".14"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1160v620H0z"/>
+<circle cx="826" cy="205" r="103" fill="#edcf99"/>
+<path fill="#2d5954" d="m0 280 192 7 99-13 143 35 209 10 173-35 126 5 218-40v371H0z"/>
+<path fill="url(#water)" d="m0 349 229-23 192 43 246 7 232-50 261-10v304H0z"/>
+<path fill="url(#lines)" d="M0 370h1160v250H0z"/>
+<path fill="#14292c" d="M0 443c174 4 242-71 389-72l116 21c-110 39-126 86-140 119L0 620z"/>
+<path d="M391 370v-99h15v99m-20-99 12-15 13 15z" fill="#f4dfb1"/>
+<path stroke="#f4dfb1" stroke-opacity=".43" d="m405 280 262-62m-262 64 296-2" fill="none"/>
+</svg>

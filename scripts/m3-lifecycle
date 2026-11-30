@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "M3 failed at line %s\n" "$LINENO" >&2' ERR
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+# Sandbox integration only. Requires a dedicated Compose stack with internal TLS
+# plus a live M2 publication: faro.ywha.test, project name Faro Meridiano.
+: "${YWHA_DATA_DIR:?Set the dedicated instance data directory}"
+: "${YWHA_IMPORT_DIR:?Set the dedicated instance import directory}"
+[[ "${YWHA_INTERNAL_TLS:-}" == 1 ]]
+export YWHA_DOCKER_SOCKET="${YWHA_DOCKER_SOCKET:-${DOCKER_HOST:-/var/run/docker.sock}}"
+export YWHA_DOCKER_SOCKET="${YWHA_DOCKER_SOCKET#unix://}"
+export YWHA_DOCKER_GID="${YWHA_DOCKER_GID:-$(stat -c %g -- "$YWHA_DOCKER_SOCKET")}"
+panel="https://localhost:${YWHA_PANEL_PORT:-8443}"
+port="${YWHA_HTTPS_PORT:-443}"
+host=faro.ywha.test
+temp=$(mktemp -d)
+heavy="ywha-m3-$(openssl rand -hex 6)"
+trap 'rm -rf -- "$temp" "$YWHA_IMPORT_DIR/$heavy"; docker compose start worker >/dev/null 2>&1 || true' EXIT
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt </dev/null >"$temp/ca"
+read -r pw
+panel_req() { curl -sS --cacert "$temp/ca" -b "$temp/cookie" -c "$temp/cookie" -D "$temp/headers" -o "$temp/body" "$@"; }
+site_req() { curl -fsS --cacert "$temp/ca" --noproxy '*' --resolve "$host:$port:127.0.0.1" -D "$temp/site-headers" -o "$temp/site-body" "https://$host:$port/"; }
+location() { awk 'tolower($1)=="location:"{gsub("\r","",$2); print $2}' "$temp/headers"; }
+site_version() { awk 'tolower($1)=="x-ywha-version:"{gsub("\r","",$2); print $2}' "$temp/site-headers"; }
+panel_req "$panel/login" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw"
+[[ $(location) == / ]]
+unset pw
+site_req
+v1=$(site_version)
+cp "$temp/site-body" "$temp/v1"
+panel_req "$panel/deployments/$v1"
+project=$(sed -n 's#.*href="/publish?project=\([a-f0-9]*\)".*#\1#p' "$temp/body")
+[[ "$project" =~ ^[a-f0-9]{32}$ ]]
+printf 'V1 HTTP 200: %s\n' "$v1"
+mkdir "$temp/v2"
+printf '<!doctype html><html lang="pt-BR"><title>Faro V2</title><h1>Faro V2</h1></html>\n' >"$temp/v2/index.html"
+(cd "$temp" && zip -q v2.zip v2/index.html)
+enqueue() {
+ local mode=$1 root=$2 p
+ shift 2
+ panel_req "$panel/intake/$mode?project=$project" "$@"
+ p=$(location)
+ [[ "$p" =~ ^/publish/[a-f0-9]{32}\?project=[a-f0-9]{32}$ ]]
+ panel_req "$panel$p" --data-urlencode 'name=Faro Meridiano' --data-urlencode "host=$host" --data 'profile=html' --data-urlencode "root=$root"
+ location
+}
+wait_job() {
+ local id=$1 expected=$2 result status
+ for ((i=0;i<65;i++)); do
+  panel_req "$panel/deployments/$id/events" --max-time 2 || [[ "$?" == 28 ]]
+  result=$(sed -n 's/^data: //p' "$temp/body" | tail -1)
+  if [[ -n "$result" ]] && [[ $(python3 -c 'import json,sys; print(json.load(sys.stdin)["state"])' <<<"$result") == "$expected" ]]; then
+   printf '%s %s\n' "$id" "$result";return
+  fi
+  sleep 1
+ done
+ return 1
+}
+
+docker compose stop worker >/dev/null
+fail=$(enqueue zip v2 -F "archive=@$temp/v2.zip")
+fail=${fail##*/}
+[[ "$fail" =~ ^[a-f0-9]{32}$ ]]
+# Simulate a missing staged file before execution, without touching the live artifact.
+sudo mv -- "$YWHA_DATA_DIR/state/staging/$fail/v2/index.html" "$temp/injected-missing"
+docker compose start worker >/dev/null
+wait_job "$fail" Falhou
+site_req
+[[ $(site_version) == "$v1" ]]
+cmp "$temp/v1" "$temp/site-body"
+printf 'V1 HTTP 200 e conteúdo idêntico após falha de V2.\n'
+printf '%s\n' "$fail" >"${YWHA_M3_FAILED_ID_FILE:-$temp/failed-id}"
+
+v2=$(enqueue zip v2 -F "archive=@$temp/v2.zip")
+v2=${v2##*/}
+wait_job "$v2" 'Rota verificada no proxy'
+site_req
+[[ $(site_version) == "$v2" ]] && rg -q 'Faro V2' "$temp/site-body"
+printf 'V2 HTTP 200 e corpo atualizado: %s\n' "$v2"
+
+restore=$(openssl rand -hex 16)
+panel_req "$panel/deployments/$v1/rollback" --data "key=$restore"
+[[ $(location) == "/deployments/$restore" ]]
+wait_job "$restore" 'Rota verificada no proxy'
+site_req
+[[ $(site_version) == "$restore" ]]
+cmp "$temp/v1" "$temp/site-body"
+printf 'Rollback HTTP 200 e corpo original recuperado.\n'
+
+docker compose stop worker >/dev/null
+canceled=$(enqueue zip v2 -F "archive=@$temp/v2.zip")
+panel_req "$panel$canceled/cancel" --data ''
+wait_job "${canceled##*/}" Cancelada
+docker compose start worker >/dev/null
+site_req
+[[ $(site_version) == "$restore" ]]
+printf 'Cancelar na fila preservou a rota ativa.\n'
+
+mkdir -m 0755 -- "$YWHA_IMPORT_DIR/$heavy"
+cp -- "$temp/v2/index.html" "$YWHA_IMPORT_DIR/$heavy/"
+chmod a+r "$YWHA_IMPORT_DIR/$heavy/index.html"
+for i in {1..8}; do
+ truncate -s 128M "$YWHA_IMPORT_DIR/$heavy/blob-$i"
+ chmod a+r "$YWHA_IMPORT_DIR/$heavy/blob-$i"
+done
+docker compose stop worker >/dev/null
+long=$(enqueue folder . --data-urlencode "folder=$heavy")
+long=${long##*/}
+[[ "$long" =~ ^[a-f0-9]{32}$ ]]
+container=$(docker compose ps -a -q worker)
+# Watch persisted preparation at 10 ms intervals, then interrupt the actual Go worker.
+sudo python3 - "$YWHA_DATA_DIR/state/ywha.db" "$long" "$container" "$YWHA_DOCKER_SOCKET" <<'PY' &
+import sqlite3, subprocess, sys, time
+database, job, container, socket = sys.argv[1:]
+db=sqlite3.connect(f'file:{database}?mode=ro',uri=True)
+deadline=time.monotonic()+15
+while time.monotonic()<deadline:
+    state=db.execute("SELECT state FROM deployments WHERE id=?",(job,)).fetchone()[0]
+    if state=='preparing':
+        subprocess.run(['docker','--host',f'unix://{socket}','kill','-s','KILL',container],check=True)
+        break
+    if state in ('live','failed','canceled'):
+        raise SystemExit(f'Worker completed early: {state}')
+    time.sleep(.01)
+else:
+    raise SystemExit('Worker did not enter preparation')
+PY
+watch=$!
+docker compose start worker >/dev/null
+wait "$watch"
+site_req
+[[ $(site_version) == "$restore" ]]
+printf 'Worker interrompido em preparação; a versão ativa ainda respondeu HTTP 200.\n'
+docker compose start worker >/dev/null
+wait_job "$long" 'Rota verificada no proxy'
+site_req
+[[ $(site_version) == "$long" ]]
+panel_req "$panel/"
+rg -q 'Faro Meridiano' "$temp/body"
+printf 'Após expirar o lease, a publicação retomou e uma versão passou a responder HTTP 200.\n'

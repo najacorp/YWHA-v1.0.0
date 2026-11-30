@@ -1,0 +1,1 @@
+{"name":"faro/diagnostico","description":"Composer fixture for YWHA","license":"Apache-2.0","require":{"psr/log":"3.0.2"}}

@@ -1,0 +1,307 @@
+[active_projects]
+other = "Projetos ativos"
+[active_version]
+other = "Versão ativa"
+[administration]
+other = "ADMINISTRAÇÃO"
+[administrator_access]
+other = "ACESSO ADMINISTRATIVO"
+[analyze_archive]
+other = "Analisar arquivo"
+[analyze_folder]
+other = "Analisar pasta"
+[archive]
+other = "ARQUIVO"
+[available]
+other = "DISPONÍVEL"
+[awaiting_verification]
+other = "Aguardando verificação"
+[bring_your_website_files_and_connect_a_domain]
+other = "Traga os arquivos do seu site e vincule um domínio."
+[build_variables_one_per_line_name_value]
+other = "Variáveis de build, uma por linha (NOME=valor)"
+[cancel_deployment]
+other = "Cancelar publicação"
+[canceled]
+other = "Cancelada"
+[candidate_version]
+other = "Versão candidata"
+[cargo_binary_if_multiple_exist]
+other = "Binário Cargo (se houver mais de um)"
+[certificate_expiration]
+other = "Vencimento do certificado"
+[check_again]
+other = "Verificar novamente"
+[check_dns_the_served_version_and_certificate_validity_separa]
+other = "Confira DNS, a versão atendida e a validade do certificado separadamente."
+[check_the_details_and_try_again]
+other = "Confira os dados informados e tente novamente."
+[checking_version]
+other = "Testando a versão"
+[choose_a_different_source]
+other = "Escolher outra origem"
+[claim_token]
+other = "Token de reivindicação"
+[confirm_deployment]
+other = "Confirmar publicação"
+[control_panel]
+other = "Painel"
+[control_panel_hostname_optional]
+other = "Domínio administrativo (opcional)"
+[create_administrator_account]
+other = "Criar conta de administrador"
+[create_your_account]
+other = "Crie sua conta"
+[deployment]
+other = "PUBLICAÇÃO"
+[directory]
+other = "DIRETÓRIO"
+[disk]
+other = "DISCO"
+[dns_has_not_resolved_this_name_yet_check_the_records_at_your]
+other = "O DNS ainda não respondeu para esse nome. Confira os registros no seu provedor e tente novamente."
+[domain]
+other = "Domínio"
+[domains]
+other = "Domínios"
+[domains_appear_after_you_register_a_project]
+other = "Os domínios aparecem depois que você cadastra um projeto."
+[e_g_my_website]
+other = "Ex.: Meu site"
+[enable_spa_fallback]
+other = "Ativar fallback SPA"
+[enter_the_administrator_credentials_for_your_installation]
+other = "Informe as credenciais de administrador da sua instalação."
+[expected]
+other = "esperado"
+[extracted_bytes]
+other = "Bytes extraídos"
+[failed]
+other = "Falhou"
+[file_count]
+one = "{{.Count}} arquivo"
+other = "{{.Count}} arquivos"
+[file_tree_summary]
+other = "Árvore resumida"
+[files]
+other = "Arquivos"
+[first_access]
+other = "Primeiro acesso"
+[folder]
+other = "Pasta"
+[free_on_the_projects_volume]
+other = "livres no volume de projetos"
+[health_check_path]
+other = "Caminho para verificar a saúde"
+[host_processors]
+other = "Processadores do host"
+[host_sample]
+other = "Amostra do host"
+[host_usage_and_total]
+other = "Uso e total do host"
+[hosting_on_your_server]
+other = "Hospedagem no seu servidor"
+[ignored]
+other = "Ignorados"
+[images_declared_in_the_manifest]
+other = "Imagens declaradas no manifesto"
+[import_a_folder]
+other = "Importar pasta"
+[initial_setup]
+other = "CONFIGURAÇÃO INICIAL"
+[installation_active]
+other = "INSTALAÇÃO ATIVA"
+[installed]
+other = "INSTALADA"
+[internal_port_optional]
+other = "Porta interna (opcional)"
+[interrupted_waiting_to_resume]
+other = "Interrompida · aguardando retomada"
+[language]
+other = "Idioma"
+[last_check]
+other = "Última consulta"
+[local_size]
+other = "Tamanho local"
+[maintenance]
+other = "Manutenção"
+[maximum_size_512_mib]
+other = "Tamanho máximo: 512 MiB."
+[no_folders_found_in_import]
+other = "Nenhuma pasta encontrada em /import."
+[observed]
+other = "observado"
+[one_time_token]
+other = "Token de uso único"
+[open_website]
+other = "Abrir site"
+[overview]
+other = "Visão geral"
+[panel_and_dns]
+other = "Painel e DNS"
+[panel_language]
+other = "Idioma do painel"
+[password]
+other = "Senha"
+[preferences_public_addresses_and_account_recovery]
+other = "Preferências, endereços públicos e recuperação de acesso."
+[preparing_files]
+other = "Preparando arquivos"
+[previous_version]
+other = "Versão anterior"
+[profile_and_directory]
+other = "Perfil e diretório"
+[profile_and_route]
+other = "PERFIL E DESTINO"
+[profile_not_detected_include_index_html_php_files_a_next_js]
+other = "Perfil não identificado. Inclua index.html, arquivos PHP, um manifesto Next.js ou Cargo, ou compose.yaml. Um Dockerfile sozinho precisa de compose.yaml."
+[profile_options]
+other = "Opções do perfil"
+[progress]
+other = "ANDAMENTO"
+[project_history]
+other = "Histórico do projeto"
+[project_name]
+other = "Nome do projeto"
+[projects]
+other = "PROJETOS"
+[proxy_health_active_version]
+other = "Saúde no proxy / versão ativa"
+[public_tls]
+other = "TLS público"
+[public_vps_ipv4]
+other = "IPv4 público da VPS"
+[public_vps_ipv6]
+other = "IPv6 público da VPS"
+[publicly_served_version]
+other = "Versão servida publicamente"
+[publish]
+other = "PUBLICAÇÃO"
+[publish_project]
+other = "Publicar projeto"
+[publish_websites_and_keep_track_of_your_infrastructure_in_on]
+other = "Publique sites e acompanhe o estado da sua infraestrutura em um só lugar."
+[publish_your_first_project]
+other = "Publicar primeiro projeto"
+[publishing_compose_runs_administrator_code_use_manifests_and]
+other = "Publicar Compose executa código do administrador. Use manifestos e imagens que você conhece."
+[queued]
+other = "Na fila"
+[refresh_progress]
+other = "Atualizar andamento"
+[reset_your_password_and_manage_backups_from_the_vps_terminal]
+other = "Recupere a senha e gerencie backups pelo terminal da VPS."
+[restore_this_version]
+other = "Restaurar esta versão"
+[retry_deployment]
+other = "Repetir publicação"
+[review]
+other = "Revisão"
+[review_the_deployment]
+other = "Revise a publicação"
+[rollback_restores_project_code_and_files_changes_already_mad]
+other = "Restaurar volta o código e os arquivos. Alterações já feitas em dados persistentes ou bancos externos continuam valendo."
+[route_verified_at_the_proxy]
+other = "Rota verificada no proxy"
+[routing]
+other = "ROTEAMENTO"
+[run_composer_scripts]
+other = "Executar scripts do Composer"
+[runtime_catalog]
+other = "CATÁLOGO DE RUNTIMES"
+[runtime_variables_one_per_line_name_value]
+other = "Variáveis de execução, uma por linha (NOME=valor)"
+[runtime_version_optional]
+other = "Versão do runtime (opcional)"
+[save_settings]
+other = "Salvar ajustes"
+[see_available_images_and_those_already_on_the_vps]
+other = "Veja as imagens disponíveis e as que já estão na VPS."
+[select_a_previous_version]
+other = "Selecione uma versão anterior."
+[session_active]
+other = "Sessão ativa"
+[settings]
+other = "Ajustes"
+[sign_in]
+other = "Entrar"
+[sign_in_to_your_panel]
+other = "Entre no painel"
+[sign_out]
+other = "Sair"
+[source]
+other = "Origem"
+[steps]
+other = "Etapas"
+[switching_route]
+other = "Atualizando rota"
+[technologies]
+other = "Tecnologias"
+[technology]
+other = "Tecnologia"
+[the_deployment_has_already_ended]
+other = "A publicação já terminou."
+[the_domain_does_not_point_to_this_vps_yet_check_the_records]
+other = "O domínio ainda não aponta para esta VPS. Confira os registros no seu provedor de DNS e clique em Verificar novamente."
+[the_files_did_not_pass_validation_check_the_diagnostic_and_t]
+other = "Os arquivos não passaram na validação. Confira o diagnóstico e tente novamente."
+[the_public_certificate_could_not_be_validated_check_port_443]
+other = "O certificado público não pôde ser validado. Confira a porta 443 e o estado do ACME."
+[this_deployment_cannot_be_retried]
+other = "Esta publicação não pode ser repetida."
+[this_project_already_has_a_deployment_in_progress]
+other = "O projeto já tem uma publicação em andamento."
+[unavailable]
+other = "Indisponível"
+[update_project]
+other = "Atualizar projeto"
+[upload_progress]
+other = "Progresso de envio"
+[upload_zip]
+other = "Enviar ZIP"
+[usage_by_container]
+other = "Consumo por contêiner"
+[use_at_least_12_characters]
+other = "Use pelo menos 12 caracteres."
+[use_the_token_generated_on_your_server_to_create_the_adminis]
+other = "Use o token gerado no servidor para criar a conta de administrador."
+[username]
+other = "Usuário"
+[username_b6fdf2f9]
+other = "Nome de usuário"
+[validated_files]
+other = "ARQUIVOS VALIDADOS"
+[verified]
+other = "Verificado"
+[version]
+other = "Versão"
+[view_logs]
+other = "Ver logs"
+[vps_control_panel]
+other = "PAINEL VPS"
+[web_service_optional]
+other = "Serviço web (opcional)"
+[welcome_to_your_panel]
+other = "Bem-vindo ao seu painel"
+[workspace]
+other = "ESPAÇO DE TRABALHO"
+[writable_directories_separated_by_spaces]
+other = "Diretórios graváveis, separados por espaços"
+[your_administrator_account_is_configured]
+other = "Sua conta de administrador já está configurada."
+[your_infrastructure]
+other = "SUA INFRAESTRUTURA"
+[your_panel_is_ready]
+other = "Seu painel está pronto."
+[your_space]
+other = "Seu espaço."
+[your_vps]
+other = "Sua VPS."
+[ywha_copies_files_from_the_import_directory_without_changing]
+other = "O YWHA copia os arquivos da área de importação sem alterar a origem."
+[zip_archive]
+other = "Arquivo ZIP"
+[skip_to_content]
+other = "Ir para o conteúdo"
+[apply_language]
+other = "Aplicar idioma"

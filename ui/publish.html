@@ -1,0 +1,104 @@
+{{define "publish"}}
+<div class="eyebrow">02 / {{.Msg "publish"}}</div>
+<h1>{{.Msg "publish_project"}}</h1>
+<p>{{.Msg "bring_your_website_files_and_connect_a_domain"}}</p>
+<ol class="steps" aria-label="{{.Msg "steps"}}">
+ <li {{if eq .Page "publish"}}aria-current="step"{{end}}>01 <strong>{{.Msg "source"}}</strong></li>
+ <li>02 <strong>{{.Msg "technology"}}</strong></li>
+ <li>03 <strong>{{.Msg "domain"}}</strong></li>
+ <li {{if eq .Page "review"}}aria-current="step"{{end}}>04 <strong>{{.Msg "review"}}</strong></li>
+</ol>
+{{if .Error}}<div class="error" role="alert">{{.Error}}{{if .Diagnostics}}<ul>{{range .Diagnostics}}<li><code>{{.}}</code></li>{{end}}</ul>{{end}}</div>{{end}}
+{{if eq .Page "publish"}}
+<div class="option-grid">
+<section class="panel">
+ <div class="eyebrow">{{.Msg "archive"}}</div>
+ <h2>{{.Msg "upload_zip"}}</h2>
+ <form action="/intake/zip{{if .Target.ID}}?project={{.Target.ID}}{{end}}" method="post" enctype="multipart/form-data" id="archive-form">
+  <label>{{.Msg "zip_archive"}}<input type="file" name="archive" accept=".zip,application/zip" required></label>
+  <div class="hint">{{.Msg "maximum_size_512_mib"}}</div>
+  <progress hidden id="upload-progress" max="100" value="0" aria-label="{{.Msg "upload_progress"}}"></progress>
+  <button class="primary">{{.Msg "analyze_archive"}} <span aria-hidden="true">→</span></button>
+ </form>
+</section>
+<section class="panel">
+ <div class="eyebrow">{{.Msg "directory"}}</div>
+ <h2>{{.Msg "import_a_folder"}}</h2>
+ <p>{{.Msg "ywha_copies_files_from_the_import_directory_without_changing"}}</p>
+ {{if .Folders}}<form action="/intake/folder{{if .Target.ID}}?project={{.Target.ID}}{{end}}" method="post"><label>{{.Msg "folder"}}<select name="folder" required>{{range .Folders}}<option>{{.}}</option>{{end}}</select></label><button class="secondary">{{.Msg "analyze_folder"}}</button></form>
+ {{else}}<p class="hint">{{.Msg "no_folders_found_in_import"}}</p>{{end}}
+</section>
+</div>
+<script src="/assets/upload.js" defer></script>
+{{else}}
+{{$v := .}}
+<div class="option-grid">
+ <section class="panel">
+  <div class="eyebrow">{{.Msg "validated_files"}}</div>
+  <h2>{{.SourceName}}</h2>
+  <dl class="files"><div><dt>{{.Msg "files"}}</dt><dd>{{.FilesText .Stage.Report.Files}}</dd></div><div><dt>{{.Msg "extracted_bytes"}}</dt><dd>{{.Count .Stage.Report.Bytes}}</dd></div><div><dt>{{.Msg "ignored"}}</dt><dd>{{.Count .Stage.Report.Ignored}}</dd></div></dl>
+  <ul class="tree" tabindex="0" aria-label="{{.Msg "file_tree_summary"}}">{{range .Stage.Report.Tree}}<li>{{.}}</li>{{end}}</ul>
+  <a href="/publish">{{.Msg "choose_a_different_source"}}</a>
+ </section>
+ <section class="panel">
+ <div class="eyebrow">{{.Msg "profile_and_route"}}</div><h2>{{.Msg "review_the_deployment"}}</h2>
+ {{if .Stage.Report.Choices}}
+ <form method="post">
+  <label>{{.Msg "profile_and_directory"}}<select name="choice" id="runtime-choice">{{range $i,$pick := .Stage.Report.Choices}}<option data-profile="{{$pick.Profile}}" value="{{$i}}">{{$pick.Label}}</option>{{end}}</select></label>
+  <details id="runtime-options">
+   <summary>{{.Msg "profile_options"}}</summary>
+   <div class="runtime-options">
+   <div data-for="php next"><label>{{.Msg "runtime_version_optional"}}<input name="runtime_version" placeholder="php8.4 / node24"></label></div>
+   <div data-for="php"><label>{{.Msg "writable_directories_separated_by_spaces"}}<input name="writable" placeholder="storage uploads"></label><label class="inline"><input type="checkbox" name="composer_scripts" value="1">{{.Msg "run_composer_scripts"}}</label></div>
+   <div data-for="rust"><label>{{.Msg "cargo_binary_if_multiple_exist"}}<input name="binary"></label></div>
+   <div data-for="compose">
+    <p>{{.Msg "publishing_compose_runs_administrator_code_use_manifests_and"}}</p>
+    <label>{{.Msg "web_service_optional"}}<input name="service"></label>
+    <label>{{.Msg "internal_port_optional"}}<input name="port" type="number" min="1" max="65535"></label>
+   </div>
+   <div data-for="php next rust compose"><label>{{.Msg "health_check_path"}}<input name="health" placeholder="/"></label></div>
+   <div data-for="next"><label>{{.Msg "build_variables_one_per_line_name_value"}}<textarea name="vars_build" rows="3"></textarea></label></div>
+   <div data-for="php next rust"><label>{{.Msg "runtime_variables_one_per_line_name_value"}}<textarea name="vars_run" rows="3"></textarea></label></div>
+   </div>
+  </details>
+  <label class="inline" data-for="html"><input type="checkbox" name="spa" value="1">{{.Msg "enable_spa_fallback"}}</label>
+  <label>{{.Msg "project_name"}}<input name="name" maxlength="80" required value="{{.Target.Name}}" {{if .Target.ID}}readonly{{end}} placeholder="{{.Msg "e_g_my_website"}}"></label>
+  <label>{{.Msg "domain"}}<input name="host" maxlength="254" required value="{{.Target.Host}}" {{if .Target.ID}}readonly{{end}} placeholder="site.example.com" autocapitalize="none" spellcheck="false"></label>
+  <button class="primary">{{.Msg "confirm_deployment"}} <span aria-hidden="true">→</span></button>
+ </form><script src="/assets/options.js" defer></script>
+ {{else}}<p>{{.Msg "profile_not_detected_include_index_html_php_files_a_next_js"}}</p>{{end}}
+ </section>
+</div>
+{{end}}
+{{end}}
+
+{{define "deployment"}}
+<div class="eyebrow">03 / {{.Msg "deployment"}}</div>
+<h1>{{.Project.Name}}</h1>
+<p><code>{{.Project.Host}}</code></p>
+<section class="panel tracking">
+ <div class="eyebrow">{{.Msg "progress"}}</div>
+ <h2 id="job-state" aria-live="polite">{{.State .Project.State}}</h2>
+ <dl class="files"><div><dt>{{.Msg "candidate_version"}}</dt><dd>{{.Project.ID}}</dd></div><div><dt>{{.Msg "active_version"}}</dt><dd id="job-active">{{if .Project.Active}}{{.Project.Active}}{{else}}—{{end}}</dd></div></dl>
+ {{$v := .}}
+ <ol id="job-events">{{range .Events}}<li>{{$v.State .}}</li>{{end}}</ol>
+ <p class="error" role="alert" id="job-diagnostic" {{if not .Diagnostic}}hidden{{end}}>{{.Diagnostic}}</p>
+ <div class="job-actions">
+ <a href="/deployments/{{.Project.ID}}">{{.Msg "refresh_progress"}}</a>
+ <a href="/deployments/{{.Project.ID}}/log">{{.Msg "view_logs"}}</a>
+ <a href="/publish?project={{.Target.ID}}">{{.Msg "update_project"}}</a>
+</div>
+{{$terminal := or (eq .Project.State "live") (eq .Project.State "failed") (eq .Project.State "canceled") (eq .Project.State "superseded")}}
+<form id="job-cancel" action="/deployments/{{.Project.ID}}/cancel" method="post" {{if $terminal}}hidden{{end}}><button class="secondary">{{.Msg "cancel_deployment"}}</button></form>
+<form id="job-retry" action="/deployments/{{.Project.ID}}/retry" method="post" {{if not (or (eq .Project.State "failed") (eq .Project.State "canceled"))}}hidden{{end}}><input type="hidden" name="key" value="{{.ActionKey}}"><button class="secondary">{{.Msg "retry_deployment"}}</button></form>
+{{if eq .Project.State "superseded"}}
+<p>{{.Msg "rollback_restores_project_code_and_files_changes_already_mad"}}</p>
+<form action="/deployments/{{.Project.ID}}/rollback" method="post"><input type="hidden" name="key" value="{{.ActionKey}}"><button class="secondary">{{.Msg "restore_this_version"}}</button></form>
+{{end}}
+{{if not $terminal}}<div hidden id="job-stream" hx-ext="sse" sse-connect="/deployments/{{.Project.ID}}/events" sse-swap="message" sse-close="end"></div><script src="/assets/deployment.js" defer></script>{{end}}
+</section>
+{{if .History}}<section class="panel tracking">
+ <h2>{{.Msg "project_history"}}</h2>
+ <ul class="project-list">{{range .History}}<li><a href="/deployments/{{.ID}}"><code>{{.ID}}</code></a><span>{{$v.State .State}}</span></li>{{end}}</ul>
+</section>{{end}}
+{{end}}

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "M7 failed at line %s\n" "$LINENO" >&2' ERR
+archive=$(realpath -e -- "${1:?Usage: ./scripts/m7-smoke ARCHIVE.zip}")
+temp=$(mktemp -d /tmp/ywha-m7.XXXXXXXX)
+chmod 0755 "$temp"
+export COMPOSE_PROJECT_NAME="ywha-m7-$(openssl rand -hex 4)"
+export YWHA_DATA_DIR="$temp/state-dir" YWHA_IMPORT_DIR="$temp/import-dir" YWHA_INTERNAL_TLS=1
+export YWHA_PANEL_PORT=29443 YWHA_HTTP_PORT=29080 YWHA_HTTPS_PORT=29444
+unset YWHA_DISABLE_BOOTSTRAP
+cleanup(){
+  if [[ -f "$temp/YWHA-v1.0.0/compose.yaml" ]]; then
+    (cd "$temp/YWHA-v1.0.0" && docker compose down --remove-orphans >&2) || true
+  fi
+}
+trap cleanup EXIT
+unzip -tq "$archive"
+unzip -q "$archive" -d "$temp"
+cd "$temp/YWHA-v1.0.0"
+for executable in ywha scripts/m1-identity scripts/m3-lifecycle scripts/m4-runtimes scripts/m5-recovery scripts/m7-smoke scripts/measure scripts/package; do
+  [[ -x "$executable" ]]
+done
+for file in README.md LICENSE NOTICE THIRD_PARTY_LICENSES .env.example compose.yaml Dockerfile build/images.lock docs/OPERATIONS.en.md docs/OPERACAO.pt-BR.md e2e/package-lock.json; do
+  [[ -s "$file" ]]
+done
+printf 'ZIP íntegro, raiz única da distribuição e permissões executáveis confirmadas.\n'
+cp .env.example .env
+./ywha up >&2
+ca="$temp/local-ca.pem"
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt </dev/null >"$ca"
+base="https://localhost:$YWHA_PANEL_PORT"
+cookie="$temp/session"
+head="$temp/headers"
+body="$temp/body"
+request(){
+  curl -fsS --cacert "$ca" -b "$cookie" -c "$cookie" -D "$head" -o "$body" "$@"
+}
+redirect(){ awk 'tolower($1)=="location:"{gsub("\r","",$2); print $2}' "$head"; }
+tok=$(./ywha claim-token)
+pw=$(openssl rand -hex 24)
+request "$base/claim" --data 'language=pt-BR' --data-urlencode "token=$tok" --data-urlencode "password=$pw" --data 'username=release-smoke'
+[[ $(redirect) == / ]]
+unset tok pw
+request "$base/"
+rg -q 'release-smoke' "$body"
+printf 'Primeiro acesso concluído por HTTPS com CA local.\n'
+(cd samples && zip -qr "$temp/faro.zip" faro-meridiano)
+request "$base/intake/zip" -F "archive=@$temp/faro.zip"
+review=$(redirect)
+[[ "$review" == /publish/* ]]
+request "$base$review"
+rg -q 'HTML / CSS / JS' "$body"
+domain=smoke.ywha.test
+request "$base$review" --data 'choice=0' --data-urlencode 'name=Faro Meridiano' --data-urlencode "host=$domain"
+job=$(redirect)
+[[ "$job" == /deployments/* ]]
+fetch(){ curl -fsS --cacert "$ca" --noproxy '*' --resolve "$domain:$YWHA_HTTPS_PORT:127.0.0.1" -D "$head" -o "$body" "https://$domain:$YWHA_HTTPS_PORT$1"; }
+for ((attempt=0;attempt<30;attempt++));do
+  if fetch / 2>/dev/null;then break;fi
+  sleep 1
+done
+for asset in / /sobre.html /atuacao.html /assets/site.css /assets/coast.svg; do
+  fetch "$asset"
+  grep -qi "x-ywha-version: ${job##*/}" "$head"
+  printf '%s: HTTP 200 — versão %s\n' "$asset" "${job##*/}"
+done
+printf 'Publicação a partir do ZIP extraído: aceite completo do fluxo HTML local.\n'

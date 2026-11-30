@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'printf "M4 failed at line %s\n" "$LINENO" >&2' ERR
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+# Requires a signed-in seed instance using ./ywha up and YWHA_INTERNAL_TLS=1.
+: "${YWHA_IMPORT_DIR:?Set a dedicated import directory}"
+[[ "${YWHA_INTERNAL_TLS:-}" == 1 ]]
+suffix="${YWHA_TEST_SUFFIX:-m4}"
+[[ "$suffix" =~ ^[a-z0-9]{1,20}$ ]]
+panel="https://localhost:${YWHA_PANEL_PORT:-8443}"
+port="${YWHA_HTTPS_PORT:-443}"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+read -r pw
+docker compose exec -T proxy cat /data/caddy/pki/authorities/local/root.crt </dev/null >"$tmp/ca"
+panel_req() { curl -fsS --cacert "$tmp/ca" -b "$tmp/cookie" -c "$tmp/cookie" -D "$tmp/headers" -o "$tmp/body" "$@"; }
+location() { awk 'tolower($1)=="location:"{gsub("\r","",$2); print $2}' "$tmp/headers"; }
+panel_req "$panel/login" --data-urlencode 'username=Operador local' --data-urlencode "password=$pw"
+[[ $(location) == / ]]
+unset pw
+site_req() {
+ local host=$1 path=$2
+ curl -fsS --cacert "$tmp/ca" --noproxy '*' --resolve "$host:$port:127.0.0.1" -D "$tmp/site-headers" -o "$tmp/site-body" "https://$host:$port$path"
+}
+site_version() { awk 'tolower($1)=="x-ywha-version:"{gsub("\r","",$2); print $2}' "$tmp/site-headers"; }
+enqueue(){
+ local fixture=$1 target=${2:-} p query=''
+ if [[ -n "$target" ]]; then query="?project=$target"; fi
+ local input="fixture-$suffix-$fixture"
+ mkdir -p "$YWHA_IMPORT_DIR/$input"
+ cp -r "samples/$fixture/." "$YWHA_IMPORT_DIR/$input/"
+ chmod -R a+rX "$YWHA_IMPORT_DIR/$input"
+ find "$YWHA_IMPORT_DIR/$input" -type d -exec chmod a+x {} +
+ panel_req "$panel/intake/folder$query" --data-urlencode "folder=$input"
+ p=$(location)
+ [[ "$p" == /publish/* ]]
+ panel_req "$panel$p" --data 'choice=0' --data-urlencode "name=$fixture" --data-urlencode "host=$fixture.$suffix.ywha.test"
+ location
+}
+wait_job() {
+ local id=$1 host=$2
+ for ((i=0;i<240;i++)); do
+  if site_req "$host" / 2>/dev/null && [[ $(site_version) == "$id" ]]; then printf 'HTTP 200 %s — %s\n' "$id" "$host";return;fi
+  if ! panel_req "$panel/deployments/$id"; then sleep 1;continue;fi
+  if rg -q '<h2 id="job-state"[^>]*>Falhou' "$tmp/body";then
+   sed -n '/job-diagnostic/p' "$tmp/body" >&2
+   panel_req "$panel/deployments/$id/log"; cat "$tmp/body" >&2
+   return 1
+  fi
+  sleep 1
+ done
+ printf 'Timeout while waiting for %s\n' "$id" >&2
+ return 1
+}
+for fixture in "$@"; do
+  job=$(enqueue "$fixture")
+  id=${job##*/}
+  [[ "$id" =~ ^[a-f0-9]{32}$ ]]
+  host="$fixture.$suffix.ywha.test"
+  wait_job "$id" "$host"
+  case "$fixture" in
+    php-simples) rg -o 'Faro · PHP [0-9.]+' "$tmp/site-body" ;;
+    php-composer) rg -o 'Faro · Composer OK' "$tmp/site-body" ;;
+    rust-web) rg -o 'Faro · Rust HTTP' "$tmp/site-body" ;;
+    next-app)
+      rg -o 'Faro · Next.js SSR' "$tmp/site-body"
+      cp "$tmp/site-body" "$tmp/initial"
+      sleep 1
+      site_req "$host" /
+      if cmp -s "$tmp/initial" "$tmp/site-body"; then printf 'SSR output did not change\n' >&2; exit 1; fi
+      printf 'A rota renderizou timestamps diferentes no servidor.\n' ;;
+    compose-web)
+      rg -o 'Faro · Compose · visits=0' "$tmp/site-body"
+      site_req "$host" /visit
+      rg -q 'visits=1' "$tmp/site-body"
+      panel_req "$panel/deployments/$id"
+      project=$(sed -n 's#.*href="/publish?project=\([a-f0-9]*\)".*#\1#p' "$tmp/body")
+      [[ "$project" =~ ^[a-f0-9]{32}$ ]]
+      update=$(enqueue "$fixture" "$project")
+      wait_job "${update##*/}" "$host"
+      rg -o 'Faro · Compose · visits=1' "$tmp/site-body"
+      printf 'Volume nomeado preservou a visita entre versões.\n' ;;
+  esac
+done

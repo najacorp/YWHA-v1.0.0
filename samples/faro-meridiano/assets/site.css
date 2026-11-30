@@ -1,0 +1,11 @@
+@font-face{font-family:Plex;src:url(plex-sans.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#14272a;color:#f5f1df;font:16px/1.6 Plex,system-ui,sans-serif}
+a{color:#f5f1df;text-underline-offset:5px}a:hover{color:#eccf99}a:focus-visible{outline:3px solid #eccf99;outline-offset:4px}
+header{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1250px;margin:auto;padding:24px 40px;border-bottom:1px solid #3b5557}header strong{letter-spacing:.06em}nav{display:flex;gap:20px;flex-wrap:wrap}
+main{max-width:1250px;margin:auto;padding:42px 40px 56px}
+.kicker{margin:0;color:#eccf99;text-transform:uppercase;letter-spacing:.13em;font-size:.82rem}
+h1{font-size:clamp(2.8rem,7vw,6rem);letter-spacing:-.055em;line-height:1;margin:12px 0 22px;max-width:17ch}p{max-width:57ch}
+.landscape{display:block;width:100%;max-height:440px;object-fit:cover;margin-top:32px;border-radius:6px}
+footer{max-width:1250px;margin:auto;padding:24px 40px;border-top:1px solid #3b5557;color:#c7cec0;font-size:.9rem}
+@media(max-width:600px){header,main,footer{padding-left:20px;padding-right:20px}}

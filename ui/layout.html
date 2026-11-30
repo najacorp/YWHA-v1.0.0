@@ -1,0 +1,87 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Language}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{if eq .Page "claim"}}{{.Msg "first_access"}}{{else if eq .Page "login"}}{{.Msg "sign_in"}}{{else if or (eq .Page "publish") (eq .Page "review")}}{{.Msg "publish_project"}}{{else if eq .Page "technologies"}}{{.Msg "technologies"}}{{else if eq .Page "domains"}}{{.Msg "domains"}}{{else if eq .Page "settings"}}{{.Msg "settings"}}{{else if eq .Page "deployment"}}{{.Project.Name}}{{else}}{{.Msg "overview"}}{{end}} · YWHA</title>
+<meta name="htmx-config" content='{"allowEval":false,"historyCacheSize":0,"includeIndicatorStyles":false}'>
+<script src="/assets/htmx.min.js" defer></script><script src="/assets/sse.js" defer></script><script src="/assets/language.js" defer></script>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body hx-headers='{"X-YWHA":"1"}'>
+{{if or (eq .Page "claim") (eq .Page "login")}}
+<main class="access">
+ <section class="intro">
+ <span class="brand"><span class="mark" aria-hidden="true">Y</span> YWHA<span class="brandnote">{{.Msg "vps_control_panel"}}</span></span>
+ <div class="intro-content">
+ <div class="eyebrow"><span class="signal"></span> {{.Msg "your_infrastructure"}}</div>
+ <h1>{{.Msg "your_vps"}}<br><em>{{.Msg "your_space"}}</em></h1>
+ <p>{{.Msg "publish_websites_and_keep_track_of_your_infrastructure_in_on"}}</p>
+ </div>
+ <div class="intro-footer">YWHA <span> / </span> {{.Msg "hosting_on_your_server"}}</div>
+ </section>
+ <section class="access-content">
+  <div class="card">
+   <div class="eyebrow muted">{{if eq .Page "claim"}}{{.Msg "initial_setup"}}{{else}}{{.Msg "administrator_access"}}{{end}}</div>
+   <h2>{{if eq .Page "claim"}}{{.Msg "create_your_account"}}{{else}}{{.Msg "sign_in_to_your_panel"}}{{end}}</h2>
+   <p>{{if eq .Page "claim"}}{{.Msg "use_the_token_generated_on_your_server_to_create_the_adminis"}}{{else}}{{.Msg "enter_the_administrator_credentials_for_your_installation"}}{{end}}</p>
+   {{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
+   <form method="post">
+    {{if eq .Page "claim"}}
+    <label>{{.Msg "panel_language"}}<select name="language"><option value="pt-BR" {{if eq .Language "pt-BR"}}selected{{end}}>Português (Brasil)</option><option value="en" {{if eq .Language "en"}}selected{{end}}>English</option></select></label>
+    <label>{{.Msg "claim_token"}}<input name="token" type="password" required maxlength="64" autocomplete="off" placeholder="{{.Msg "one_time_token"}}"></label>
+    {{end}}
+    <label>{{.Msg "username"}}<input name="username" required maxlength="80" autocomplete="username" placeholder="{{.Msg "username_b6fdf2f9"}}"></label>
+    <label>{{.Msg "password"}}<input name="password" type="password" required maxlength="512" {{if eq .Page "claim"}}minlength="12" autocomplete="new-password" aria-describedby="password-hint"{{else}}autocomplete="current-password"{{end}} placeholder="••••••••••••"></label>
+    {{if eq .Page "claim"}}<div id="password-hint" class="hint">{{.Msg "use_at_least_12_characters"}}</div>{{end}}
+    <button class="primary">{{if eq .Page "claim"}}{{.Msg "create_administrator_account"}}{{else}}{{.Msg "sign_in"}}{{end}} <span aria-hidden="true">→</span></button>
+   </form>
+  </div>
+ </section>
+</main>
+{{else}}
+<a class="skip" href="#main">{{.Msg "skip_to_content"}}</a>
+<div class="shell">
+ <aside>
+ <a class="brand" href="/"><span class="mark" aria-hidden="true">Y</span> YWHA</a>
+ <nav hx-boost="true" aria-label="{{.Msg "control_panel"}}"><a {{if eq .Page "overview"}}class="active" aria-current="page"{{end}} href="/">{{template "icon" "layout-dashboard"}} {{.Msg "overview"}}</a><a {{if or (eq .Page "publish") (eq .Page "review")}}class="active" aria-current="page"{{end}} href="/publish">{{template "icon" "circle-plus"}} {{.Msg "publish_project"}}</a><a href="/technologies" {{if eq .Page "technologies"}}class="active" aria-current="page"{{end}}>{{template "icon" "boxes"}} {{.Msg "technologies"}}</a><a href="/domains" {{if eq .Page "domains"}}class="active" aria-current="page"{{end}}>{{template "icon" "globe"}} {{.Msg "domains"}}</a><a href="/settings" {{if eq .Page "settings"}}class="active" aria-current="page"{{end}}>{{template "icon" "settings"}} {{.Msg "settings"}}</a></nav>
+ <div class="aside-footer"><span class="signal"></span> {{.Msg "session_active"}}</div>
+ </aside>
+ <main class="dashboard" id="main">
+  <header class="top"><span>YWHA / {{.Msg "control_panel"}}</span>
+ <div class="top-actions">
+  <form id="language-form" method="post" action="/language">
+   <input type="hidden" name="return" value="{{.Return}}">
+   <label class="screen-reader" for="top-language">{{.Msg "language"}}</label>
+   <select name="language" id="top-language"><option value="pt-BR" {{if eq .Language "pt-BR"}}selected{{end}}>PT-BR</option><option value="en" {{if eq .Language "en"}}selected{{end}}>EN</option></select>
+   <button class="secondary">{{.Msg "apply_language"}}</button>
+  </form>
+  <form method="post" action="/logout"><button class="secondary">{{.Msg "sign_out"}}</button></form></div></header>
+  <div class="content">
+   {{if or (eq .Page "publish") (eq .Page "review")}}{{template "publish" .}}
+   {{else if eq .Page "technologies"}}{{template "technologies" .}}
+   {{else if eq .Page "domains"}}{{template "domains" .}}
+   {{else if eq .Page "settings"}}{{template "settings" .}}
+   {{else if eq .Page "deployment"}}{{template "deployment" .}}
+   {{else}}
+   <div class="eyebrow">01 / {{.Msg "workspace"}}</div>
+   <h1>{{.Msg "overview"}}</h1>
+   <p>{{.Msg "welcome_to_your_panel"}}, {{.User}}.</p>
+   {{template "capacity" .}}
+   {{if .Projects}}
+   <section class="panel tracking"><div class="eyebrow">{{.Msg "projects"}}</div><ul class="project-list">{{$v := .}}{{range .Projects}}<li><a href="/deployments/{{.ID}}">{{.Name}}</a><code>{{.Host}}</code><span>{{$v.State .State}}</span></li>{{end}}</ul></section>
+   {{else}}
+   <section class="empty">
+    <span class="status"><span class="signal"></span> {{.Msg "installation_active"}}</span>
+    <h2>{{.Msg "your_panel_is_ready"}}</h2>
+    <p>{{.Msg "your_administrator_account_is_configured"}}</p>
+   <a class="primary action" href="/publish">{{.Msg "publish_your_first_project"}} <span aria-hidden="true">→</span></a>
+   </section>{{end}}
+   {{end}}
+  </div>
+ </main>
+</div>
+{{end}}
+</body>
+</html>{{end}}
+
+{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#{{.}}"></use></svg>{{end}}

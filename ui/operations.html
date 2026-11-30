@@ -1,0 +1,65 @@
+{{define "capacity"}}
+{{$v := .}}
+<div class="metrics-grid">
+ <section class="panel metric"><div class="eyebrow">01 · CPU</div><strong>{{if .Metrics.CPUOK}}{{.Metrics.CPUText}}{{else}}{{.Msg "unavailable"}}{{end}}</strong><small>{{.Msg "host_processors"}}</small></section>
+ <section class="panel metric"><div class="eyebrow">02 · RAM</div><strong>{{if .Metrics.TotalRAM}}{{.Metrics.MemoryText}}{{else}}{{.Msg "unavailable"}}{{end}}</strong><small>{{.Msg "host_usage_and_total"}}</small></section>
+ <section class="panel metric"><div class="eyebrow">03 · {{.Msg "disk"}}</div><strong>{{if .Metrics.TotalDisk}}{{.Metrics.DiskText}}{{else}}{{.Msg "unavailable"}}{{end}}</strong><small>{{if .Metrics.TotalDisk}}{{.Metrics.DiskFree}} {{.Msg "free_on_the_projects_volume"}}{{end}}</small></section>
+</div>
+{{if .Metrics.Stamp}}<p class="hint stamp">{{.Msg "host_sample"}} · {{.Metrics.Stamp}}</p>{{end}}
+{{if .Usage}}<details class="panel tracking"><summary>{{.Msg "usage_by_container"}}</summary>
+<ul class="project-list">{{range .Usage}}<li><code>{{.Name}}</code><span>CPU {{.CPU}}</span><span>{{.Memory}}</span><small>{{.Stamp}}</small></li>{{end}}</ul></details>{{end}}
+{{end}}
+
+{{define "domains"}}
+<div class="eyebrow">05 / {{.Msg "routing"}}</div>
+<h1>{{.Msg "domains"}}</h1>
+<p>{{.Msg "check_dns_the_served_version_and_certificate_validity_separa"}}</p>
+{{$v := .}}
+{{range .Domains}}
+<section class="panel tracking">
+ <h2><code>{{.Host}}</code></h2>
+ <p>{{.Name}}</p>
+ <dl class="files">
+  <div><dt>A · {{$v.Msg "expected"}}</dt><dd>{{if .Observation.Expected4}}{{.Observation.Expected4}}{{else}}—{{end}}</dd></div>
+  <div><dt>A · {{$v.Msg "observed"}}</dt><dd>{{range .Observation.A}}{{.}} {{else}}—{{end}}</dd></div>
+  <div><dt>AAAA · {{$v.Msg "expected"}}</dt><dd>{{if .Observation.Expected6}}{{.Observation.Expected6}}{{else}}—{{end}}</dd></div>
+  <div><dt>AAAA · {{$v.Msg "observed"}}</dt><dd>{{range .Observation.AAAA}}{{.}} {{else}}—{{end}}</dd></div>
+  <div><dt>{{$v.Msg "proxy_health_active_version"}}</dt><dd>{{if .ExpectedVersion}}{{.ExpectedVersion}}{{else}}—{{end}}</dd></div>
+  <div><dt>{{$v.Msg "publicly_served_version"}}</dt><dd>{{if .Observation.SeenVersion}}{{.Observation.SeenVersion}}{{else}}—{{end}}</dd></div>
+  <div><dt>{{$v.Msg "public_tls"}}</dt><dd>{{if .Ready}}{{$v.Msg "verified"}}{{else}}{{$v.Msg "awaiting_verification"}}{{end}}</dd></div>
+  {{if .Observation.Expires}}<div><dt>{{$v.Msg "certificate_expiration"}}</dt><dd>{{.Observation.Expires}}</dd></div>{{end}}
+ </dl>
+ {{if .Observation.Updated}}<small>{{$v.Msg "last_check"}} · {{.Observation.Updated}}</small>{{end}}
+ {{if eq .Observation.DNS "mismatch"}}<p>{{$v.Msg "the_domain_does_not_point_to_this_vps_yet_check_the_records"}}</p>{{end}}
+ {{if eq .Observation.DNS "unresolved"}}<p>{{$v.Msg "dns_has_not_resolved_this_name_yet_check_the_records_at_your"}}</p>{{end}}
+ {{if eq .Observation.TLS "unverified"}}<p>{{$v.Msg "the_public_certificate_could_not_be_validated_check_port_443"}}</p>{{end}}
+ {{if .Ready}}<a class="primary action" href="https://{{.Host}}/">{{$v.Msg "open_website"}} →</a>{{end}}
+ <form action="/domains/{{.Project}}/check" method="post"><button class="secondary">{{$v.Msg "check_again"}}</button></form>
+</section>
+{{else}}<section class="empty"><p>{{.Msg "domains_appear_after_you_register_a_project"}}</p></section>{{end}}
+{{end}}
+
+{{define "settings"}}
+<div class="eyebrow">06 / {{.Msg "administration"}}</div>
+<h1>{{.Msg "settings"}}</h1>
+<p>{{.Msg "preferences_public_addresses_and_account_recovery"}}</p>
+{{if .Error}}<div class="error" role="alert">{{.Error}}</div>{{end}}
+<div class="option-grid">
+<section class="panel">
+ <h2>{{.Msg "panel_and_dns"}}</h2>
+ <form method="post">
+  <label>{{.Msg "language"}}<select name="language"><option value="pt-BR" {{if eq .Language "pt-BR"}}selected{{end}}>Português (Brasil)</option><option value="en" {{if eq .Language "en"}}selected{{end}}>English</option></select></label>
+  <label>{{.Msg "public_vps_ipv4"}}<input name="expected_ipv4" value="{{.Expected4}}" placeholder="IPv4"></label>
+  <label>{{.Msg "public_vps_ipv6"}}<input name="expected_ipv6" value="{{.Expected6}}" placeholder="IPv6"></label>
+  <label>{{.Msg "control_panel_hostname_optional"}}<input name="panel_host" value="{{.PanelHost}}" placeholder="painel.example.com"></label>
+  <button class="primary">{{.Msg "save_settings"}}</button>
+ </form>
+</section>
+<section class="panel">
+ <h2>{{.Msg "maintenance"}}</h2>
+ <p>{{.Msg "version"}}: <code>{{.Version}}</code></p>
+ <p>{{.Msg "reset_your_password_and_manage_backups_from_the_vps_terminal"}}</p>
+ <ul class="tree"><li>./ywha reset-password</li><li>./ywha backup</li><li>./ywha restore</li><li>./ywha update</li></ul>
+</section>
+</div>
+{{end}}
