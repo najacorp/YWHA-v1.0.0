@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
+docker_host="${DOCKER_HOST:-}"
+socket="${YWHA_DOCKER_SOCKET:-${docker_host#unix://}}"
+if [[ -z "$socket" ]]; then socket=/var/run/docker.sock; fi
+if [[ -S "$socket" ]]; then
+  export YWHA_DOCKER_SOCKET="$socket"
+  export YWHA_DOCKER_GID="${YWHA_DOCKER_GID:-$(stat -c %g -- "$socket")}"
+fi
+compose=(docker compose)
+if [[ "${YWHA_DISABLE_BOOTSTRAP:-0}" == 1 ]]; then
+  compose=(docker compose -f compose.yaml -f compose.panel-disabled.yaml)
+fi
+minimum_version(){
+  local actual=${1#v} minimum=$2 name=$3
+  actual=${actual%%-*};actual=${actual%%+*}
+  if ! printf '%s\n%s\n' "$minimum" "$actual" | sort -VC; then
+    printf '%s %s or newer is required; found %s\n' "$name" "$minimum" "$actual" >&2
+    return 1
+  fi
+}
+sudo_if_needed(){ if [[ "$(id -u)" == 0 ]]; then "$@"; else sudo -- "$@"; fi; }
+source scripts/operate.sh
+case "${1:-}" in
+  up)
+    for exe in docker curl unzip python3 openssl; do command -v "$exe" >/dev/null; done
+    docker info >/dev/null
+    minimum_version "$(docker version --format '{{.Server.Version}}')" 27.0.0 Docker
+    minimum_version "$(docker compose version --short)" 2.29.0 "Docker Compose"
+    docker compose version
+    docker buildx version
+    cfg=$("${compose[@]}" config --format json)
+    # Compose resolves .env and relative paths without interpreting shell syntax.
+    mounts=$(printf '%s' "$cfg" | python3 -c 'import json,sys; s=json.load(sys.stdin)["services"]; print(next(v["source"] for v in s["web"]["volumes"] if v["target"]=="/state")); print(next(v["source"] for v in s["web"]["volumes"] if v["target"]=="/import"))')
+    mapfile -t paths <<< "$mounts"
+    mkdir -p -- "${paths[1]}"
+    if [[ "$(id -u)" == 0 ]]; then
+      install -d -o 10001 -g 10001 -m 0750 -- "${paths[0]}" "${paths[0]%/*}/control" "${paths[0]%/*}/sites"
+    else
+      sudo install -d -o 10001 -g 10001 -m 0750 -- "${paths[0]}" "${paths[0]%/*}/control" "${paths[0]%/*}/sites"
+    fi
+    "${compose[@]}" up -d --build --wait ;;
+  claim-token) "${compose[@]}" exec -T web /ywha admin claim-token ;;
+  reset-password)
+    read -rs -p 'New password: ' password; printf '\n' >&2
+    printf '%s\n' "$password" | "${compose[@]}" exec -T web /ywha admin reset-password ;;
+  cert-fingerprint)
+    address="${2:-localhost}"
+    [[ "$address" =~ ^[a-zA-Z0-9:.][a-zA-Z0-9:.-]*$ && "$address" != *..* ]] || { printf 'Invalid certificate hostname\n' >&2; exit 2; }
+    "${compose[@]}" exec -T proxy cat "/data/caddy/certificates/local/$address/$address.crt" | openssl x509 -noout -fingerprint -sha256 ;;
+  backup)
+    [[ $# -ge 2 && $# -le 3 ]] || { printf 'Usage: ./ywha backup ARCHIVE [AGE_RECIPIENT]\n' >&2; exit 2; }
+    do_backup "$2" "${3:-}" ;;
+  restore)
+    [[ $# -ge 2 && $# -le 3 ]] || { printf 'Usage: ./ywha restore ARCHIVE [AGE_KEY_FILE]\n' >&2; exit 2; }
+    do_restore "$2" "${3:-}" ;;
+  update)
+    destination="${2:-./backups/pre-update-$(date -u +%Y%m%dT%H%M%SZ).tar.gz}"
+    do_backup "$destination"
+    "$0" up ;;
+  stop) "${compose[@]}" stop ;;
+  *) printf 'Usage: ./ywha {up|claim-token|reset-password|cert-fingerprint|backup|restore|update|stop}\n' >&2; exit 2 ;;
+esac

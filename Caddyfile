@@ -1,0 +1,10 @@
+{
+ admin unix//control/caddy.sock|0666
+ skip_install_trust
+ auto_https disable_redirects
+}
+
+https://localhost:8443, https://{$YWHA_PUBLIC_ADDRESS:127.0.0.1}:8443 {
+ tls internal
+ reverse_proxy ywha-control-web:8080
+}
